@@ -17,10 +17,10 @@ CONFIG_PATH = CONFIG_DIR / "config.json"
 REPO_BASE_DIR = CONFIG_DIR / "repos"
 DEFAULT_OPENCLAW_PATH = Path.home() / ".openclaw"
 GLOBAL_IGNORE_PATH = CONFIG_DIR / "ignore"
-LOCAL_IGNORE_FILENAME = ".ocsoulignore"
+LOCAL_IGNORE_FILENAME = ".ocbackupignore"
 
 
-class OCSoulError(RuntimeError):
+class OCBackupError(RuntimeError):
     """Domain error for user-facing CLI failures."""
 
 
@@ -46,7 +46,23 @@ class Config:
         )
 
 
+def _is_network_error(message: str) -> bool:
+    msg = (message or "").lower()
+    keywords = [
+        "could not resolve host",
+        "failed to connect",
+        "connection timed out",
+        "network is unreachable",
+        "connection refused",
+        "unable to access",
+        "couldn't connect to server",
+        "operation timed out",
+    ]
+    return any(k in msg for k in keywords)
+
+
 def _run_git(args: List[str], cwd: Path) -> str:
+    """Run a git command and return stripped stdout; empty output returns an empty string."""
     proc = subprocess.run(
         ["git", *args],
         cwd=str(cwd),
@@ -55,7 +71,12 @@ def _run_git(args: List[str], cwd: Path) -> str:
         text=True,
     )
     if proc.returncode != 0:
-        raise OCSoulError(f"git {' '.join(args)} failed: {proc.stderr.strip()}")
+        err = (proc.stderr or "").strip()
+        if args and args[0] in {"push", "pull"} and _is_network_error(err):
+            raise OCBackupError(
+                f"git {' '.join(args)} 网络错误: {err}\n请检查网络连接或仓库地址"
+            )
+        raise OCBackupError(f"git {' '.join(args)} failed: {err}")
     return proc.stdout.strip()
 
 
@@ -79,7 +100,9 @@ def _git_pull_if_possible(repo_path: Path) -> None:
     ]
     if any(t.lower() in err.lower() for t in tolerable):
         return
-    raise OCSoulError(f"git pull --rebase failed: {err}")
+    if _is_network_error(err):
+        raise OCBackupError(f"git pull --rebase 网络错误: {err}\n请检查网络连接或仓库地址")
+    raise OCBackupError(f"git pull --rebase failed: {err}")
 
 
 def _repo_dirname(repo: str) -> str:
@@ -92,11 +115,11 @@ def _repo_dirname(repo: str) -> str:
 
 def _ensure_config_loaded() -> Config:
     if not CONFIG_PATH.exists():
-        raise OCSoulError("未初始化，请先执行: oc-backup init <repo>")
+        raise OCBackupError("未初始化，请先执行: oc-backup init <repo>")
     data = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
     cfg = Config.from_dict(data)
     if not cfg.repo_path.exists():
-        raise OCSoulError(f"仓库目录不存在: {cfg.repo_path}，请重新执行 init")
+        raise OCBackupError(f"仓库目录不存在: {cfg.repo_path}，请重新执行 init")
     return cfg
 
 
@@ -129,7 +152,7 @@ def _resolve_agents(requested: Iterable[str], available: list[str]) -> list[str]
     available_set = set(available)
     missing = [a for a in requested if a not in available_set]
     if missing:
-        raise OCSoulError(f"未找到 agents: {', '.join(missing)}")
+        raise OCBackupError(f"未找到 agents: {', '.join(missing)}")
     return requested
 
 
@@ -247,12 +270,12 @@ def _detect_pull_conflicts(
             click.echo(f"- {r}")
         ok = click.confirm("已指定 --force，确认继续覆盖吗？", default=False)
         if not ok:
-            raise OCSoulError("已取消 pull")
+            raise OCBackupError("已取消 pull")
         return
 
     detail = "\n".join([f"- {r}" for r in risks[:20]])
     suffix = "" if len(risks) <= 20 else f"\n... 还有 {len(risks)-20} 项"
-    raise OCSoulError(
+    raise OCBackupError(
         "检测到本地修改，存在覆盖风险：\n"
         f"{detail}{suffix}\n"
         "请先用 push 备份，或使用 --force 强制覆盖"
@@ -352,7 +375,7 @@ def push(agents: tuple[str, ...], dry_run: bool) -> None:
 
     status = _run_git(["status", "--porcelain"], cwd=cfg.repo_path)
     if not status:
-        click.echo("没有变更，跳过提交")
+        click.echo("无变更需要推送，跳过 commit")
         return
 
     _run_git(["commit", "-m", "chore: backup OpenClaw agents"], cwd=cfg.repo_path)
@@ -408,7 +431,7 @@ def pull(agents: tuple[str, ...], dry_run: bool, force: bool) -> None:
 def main() -> None:
     try:
         cli(standalone_mode=False)
-    except OCSoulError as e:
+    except OCBackupError as e:
         raise click.ClickException(str(e)) from e
     except click.ClickException:
         raise

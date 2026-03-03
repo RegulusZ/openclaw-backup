@@ -59,13 +59,13 @@ def test_git_pull_raises(monkeypatch, tmp_path):
         stderr = "fatal"
 
     monkeypatch.setattr(subprocess, "run", lambda *a, **k: P())
-    with pytest.raises(cli.OCSoulError):
+    with pytest.raises(cli.OCBackupError):
         cli._git_pull_if_possible(tmp_path)
 
 
 def test_main_wraps_error(monkeypatch):
     def boom(*args, **kwargs):
-        raise cli.OCSoulError("x")
+        raise cli.OCBackupError("x")
 
     monkeypatch.setattr(cli, "cli", boom)
     with pytest.raises(click.ClickException):

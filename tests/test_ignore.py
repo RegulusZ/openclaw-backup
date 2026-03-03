@@ -10,7 +10,7 @@ def test_ignore_patterns_global_and_local(tmp_path, monkeypatch):
 
     ws = tmp_path / "workspace"
     ws.mkdir()
-    (ws / ".ocsoulignore").write_text("__pycache__/\n", encoding="utf-8")
+    (ws / ".ocbackupignore").write_text("__pycache__/\n", encoding="utf-8")
 
     patterns = cli._load_ignore_patterns(ws)
     assert "USER.md" in patterns

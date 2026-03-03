@@ -29,12 +29,12 @@ oc-backup pull --dry-run workspace-coder
 - 若检测到本地改动风险，会中止并提示先 `push` 备份。
 - 可通过 `--force` 强制覆盖，但会二次确认。
 
-### 3) `.ocsoulignore` 忽略规则
+### 3) `.ocbackupignore` 忽略规则
 
 支持两级忽略（语法接近 `.gitignore` 的 glob）：
 
 - 全局：`~/.config/oc-backup/ignore`
-- 局部：`<workspace>/.ocsoulignore`
+- 局部：`<workspace>/.ocbackupignore`
 
 示例：
 
