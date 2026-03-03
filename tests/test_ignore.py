@@ -1,4 +1,4 @@
-from oc_soul import cli
+from oc_backup import cli
 
 
 def test_ignore_patterns_global_and_local(tmp_path, monkeypatch):

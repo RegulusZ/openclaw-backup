@@ -12,7 +12,7 @@ from typing import Iterable, List
 
 import click
 
-CONFIG_DIR = Path.home() / ".config" / "oc-soul"
+CONFIG_DIR = Path.home() / ".config" / "oc-backup"
 CONFIG_PATH = CONFIG_DIR / "config.json"
 REPO_BASE_DIR = CONFIG_DIR / "repos"
 DEFAULT_OPENCLAW_PATH = Path.home() / ".openclaw"
@@ -92,7 +92,7 @@ def _repo_dirname(repo: str) -> str:
 
 def _ensure_config_loaded() -> Config:
     if not CONFIG_PATH.exists():
-        raise OCSoulError("未初始化，请先执行: oc-soul init <repo>")
+        raise OCSoulError("未初始化，请先执行: oc-backup init <repo>")
     data = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
     cfg = Config.from_dict(data)
     if not cfg.repo_path.exists():

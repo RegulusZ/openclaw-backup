@@ -4,7 +4,7 @@ from pathlib import Path
 import click
 import pytest
 
-from oc_soul import cli
+from oc_backup import cli
 
 
 def test_is_ignored_patterns():

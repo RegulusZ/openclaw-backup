@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from oc_soul import cli
+from oc_backup import cli
 
 
 def test_config_roundtrip(tmp_path, monkeypatch):

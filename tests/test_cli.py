@@ -2,7 +2,7 @@ import json
 
 from click.testing import CliRunner
 
-from oc_soul.cli import cli
+from oc_backup.cli import cli
 
 
 def _setup_layout(tmp_path):
@@ -14,7 +14,7 @@ def _setup_layout(tmp_path):
 
 
 def _patch_cfg(monkeypatch, tmp_path, openclaw, repo):
-    from oc_soul import cli as m
+    from oc_backup import cli as m
 
     cfg_dir = tmp_path / "cfg"
     cfg_dir.mkdir()
@@ -37,8 +37,8 @@ def test_push_dry_run_shows_changes_and_no_git(monkeypatch, tmp_path):
         called.append(args)
         return ""
 
-    monkeypatch.setattr("oc_soul.cli._run_git", fake_run_git)
-    monkeypatch.setattr("oc_soul.cli._git_pull_if_possible", lambda _: called.append(["pull"]))
+    monkeypatch.setattr("oc_backup.cli._run_git", fake_run_git)
+    monkeypatch.setattr("oc_backup.cli._git_pull_if_possible", lambda _: called.append(["pull"]))
 
     r = CliRunner().invoke(cli, ["push", "--dry-run", "workspace"])
     assert r.exit_code == 0
@@ -53,7 +53,7 @@ def test_pull_conflict_blocks_without_force(monkeypatch, tmp_path):
     (repo / "agents" / "workspace" / "SOUL.md").write_text("remote", encoding="utf-8")
     (openclaw / "workspace" / "SOUL.md").write_text("local", encoding="utf-8")
 
-    monkeypatch.setattr("oc_soul.cli._git_pull_if_possible", lambda _: None)
+    monkeypatch.setattr("oc_backup.cli._git_pull_if_possible", lambda _: None)
 
     r = CliRunner().invoke(cli, ["pull", "workspace"])
     assert r.exit_code != 0
@@ -69,7 +69,7 @@ def test_pull_force_with_confirm_yes(monkeypatch, tmp_path):
     (repo / "agents" / "workspace" / "SOUL.md").write_text("remote", encoding="utf-8")
     (openclaw / "workspace" / "SOUL.md").write_text("local", encoding="utf-8")
 
-    monkeypatch.setattr("oc_soul.cli._git_pull_if_possible", lambda _: None)
+    monkeypatch.setattr("oc_backup.cli._git_pull_if_possible", lambda _: None)
 
     r = CliRunner().invoke(cli, ["pull", "--force", "workspace"], input="y\n")
     assert r.exit_code == 0

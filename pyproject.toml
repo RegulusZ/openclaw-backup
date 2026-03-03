@@ -3,7 +3,7 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "openclaw-soul"
+name = "openclaw-backup"
 version = "0.1.0"
 description = "Backup and restore OpenClaw workspaces to Git repositories"
 readme = "README.md"
@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [project.scripts]
-oc-soul = "oc_soul.cli:main"
+oc-backup = "oc_backup.cli:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}

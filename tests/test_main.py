@@ -1,4 +1,4 @@
-from oc_soul import __main__
+from oc_backup import __main__
 
 
 def test_module_main_calls_cli(monkeypatch):

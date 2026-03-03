@@ -1,13 +1,13 @@
-# openclaw-soul
+# openclaw-backup
 
-`openclaw-soul` 是一个用于备份/恢复 OpenClaw agents(workspaces) 到 GitHub 的 Python CLI。
+`openclaw-backup` 是一个用于备份/恢复 OpenClaw agents(workspaces) 到 GitHub 的 Python CLI。
 
 ## 功能
 
-- `oc-soul init <repo> [--path <dir>]`
-- `oc-soul list`
-- `oc-soul push [agents...] [--dry-run]`
-- `oc-soul pull [agents...] [--dry-run] [--force]`
+- `oc-backup init <repo> [--path <dir>]`
+- `oc-backup list`
+- `oc-backup push [agents...] [--dry-run]`
+- `oc-backup pull [agents...] [--dry-run] [--force]`
 
 ## 新增能力（PR#2）
 
@@ -19,8 +19,8 @@
 示例：
 
 ```bash
-oc-soul push --dry-run
-oc-soul pull --dry-run workspace-coder
+oc-backup push --dry-run
+oc-backup pull --dry-run workspace-coder
 ```
 
 ### 2) pull 冲突保护 + `--force`
@@ -33,7 +33,7 @@ oc-soul pull --dry-run workspace-coder
 
 支持两级忽略（语法接近 `.gitignore` 的 glob）：
 
-- 全局：`~/.config/oc-soul/ignore`
+- 全局：`~/.config/oc-backup/ignore`
 - 局部：`<workspace>/.ocsoulignore`
 
 示例：
@@ -57,7 +57,7 @@ __pycache__/
 推荐使用 editable 安装（无需手动设置 `PYTHONPATH`）：
 
 ```bash
-cd ~/projects/openclaw-soul
+cd ~/projects/openclaw-backup
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e .
@@ -66,16 +66,16 @@ pip install -e .
 安装后可直接使用命令：
 
 ```bash
-oc-soul init <github_repo_url>
-oc-soul list
-oc-soul push
-oc-soul pull
+oc-backup init <github_repo_url>
+oc-backup list
+oc-backup push
+oc-backup pull
 ```
 
 ## 测试
 
 ```bash
-cd ~/projects/openclaw-soul
+cd ~/projects/openclaw-backup
 source .venv/bin/activate
 pytest -q tests/
 ```
@@ -92,12 +92,12 @@ tests/
 
 ## 配置文件
 
-默认写入：`~/.config/oc-soul/config.json`
+默认写入：`~/.config/oc-backup/config.json`
 
 ```json
 {
   "repo": "git@github.com:your-org/your-repo.git",
   "openclaw_path": "/home/you/.openclaw",
-  "repo_path": "/home/you/.config/oc-soul/repos/your-repo"
+  "repo_path": "/home/you/.config/oc-backup/repos/your-repo"
 }
 ```
