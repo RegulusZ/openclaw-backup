@@ -1,2 +1,0 @@
-[console_scripts]
-oc-soul = oc_soul.cli:main
