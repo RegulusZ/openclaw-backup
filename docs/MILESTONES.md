@@ -1,6 +1,6 @@
 # OpenClaw Backup - 里程碑追踪
 
-## 已完成的里程碑
+## ✅ 已完成的里程碑
 
 ### ✅ M1 - 基础功能（PR#1）
 - **日期**: 2026-03-02
@@ -13,15 +13,19 @@
 - **审核**: reviewer 通过
 - **状态**: 已完成
 
-## 进行中的里程碑
+### ✅ M2.5 - 热修复
+- **日期**: 2026-03-04
+- **内容**: auto ignore、git identity、empty repo handling
+- **审核**: reviewer 通过
+- **状态**: 已完成
 
-### 🚧 M3 - 发布准备
-- **目标日期**: 待定
+### ✅ M3 - 发布准备
+- **日期**: 2026-03-04
 - **内容**:
-  - [ ] 完善 README 使用文档
-  - [ ] 版本号标记（v0.1.0）
-  - [ ] PyPI 发布准备（可选）
-- **负责人**: release / docs
+  - [x] 完善 README 使用文档
+  - [x] 版本号标记（v0.1.0）
+  - [x] GitHub Release 创建
+- **发布地址**: https://github.com/RegulusZ/openclaw-backup/releases/tag/v0.1.0
 
 ## 待规划的里程碑
 
