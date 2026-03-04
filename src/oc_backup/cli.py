@@ -18,6 +18,14 @@ REPO_BASE_DIR = CONFIG_DIR / "repos"
 DEFAULT_OPENCLAW_PATH = Path.home() / ".openclaw"
 GLOBAL_IGNORE_PATH = CONFIG_DIR / "ignore"
 LOCAL_IGNORE_FILENAME = ".ocbackupignore"
+DEFAULT_GLOBAL_IGNORE_CONTENT = """.git/
+__pycache__/
+*.pyc
+.DS_Store
+node_modules/
+.venv/
+venv/
+"""
 
 
 class OCBackupError(RuntimeError):
@@ -81,6 +89,9 @@ def _run_git(args: List[str], cwd: Path) -> str:
 
 
 def _git_pull_if_possible(repo_path: Path) -> None:
+    if not _repo_has_commit(repo_path):
+        return
+
     proc = subprocess.run(
         ["git", "pull", "--rebase"],
         cwd=str(repo_path),
@@ -126,6 +137,28 @@ def _ensure_config_loaded() -> Config:
 def _save_config(cfg: Config) -> None:
     CONFIG_DIR.mkdir(parents=True, exist_ok=True)
     CONFIG_PATH.write_text(json.dumps(cfg.to_dict(), indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def _ensure_global_ignore_file() -> None:
+    CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+    if not GLOBAL_IGNORE_PATH.exists():
+        GLOBAL_IGNORE_PATH.write_text(DEFAULT_GLOBAL_IGNORE_CONTENT, encoding="utf-8")
+
+
+def _configure_git_identity(repo_path: Path) -> None:
+    _run_git(["config", "user.email", "oc-backup@local"], cwd=repo_path)
+    _run_git(["config", "user.name", "OpenClaw Backup"], cwd=repo_path)
+
+
+def _repo_has_commit(repo_path: Path) -> bool:
+    proc = subprocess.run(
+        ["git", "rev-parse", "--verify", "HEAD"],
+        cwd=str(repo_path),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    return proc.returncode == 0
 
 
 def _scan_agents(openclaw_path: Path) -> list[str]:
@@ -296,6 +329,8 @@ def init(repo: str, openclaw_path: Path) -> None:
     if not openclaw_path.exists():
         raise click.ClickException(f"OpenClaw 路径不存在: {openclaw_path}")
 
+    _ensure_global_ignore_file()
+
     REPO_BASE_DIR.mkdir(parents=True, exist_ok=True)
     repo_path = REPO_BASE_DIR / _repo_dirname(repo)
 
@@ -305,6 +340,8 @@ def init(repo: str, openclaw_path: Path) -> None:
         raise click.ClickException(f"目录已存在但不是 Git 仓库: {repo_path}")
     else:
         _run_git(["clone", repo, str(repo_path)], cwd=REPO_BASE_DIR)
+
+    _configure_git_identity(repo_path)
 
     cfg = Config(repo=repo, openclaw_path=openclaw_path, repo_path=repo_path)
     _save_config(cfg)
